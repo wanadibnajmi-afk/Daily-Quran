@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rejab · Syaaban · Ramadan 1448H — Quran Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-2: #eef3f0;
+      --border: #dfe7e2;
+      --text: #14241d;
+      --text-muted: #5a6e64;
+      --primary: #0f766e;
+      --primary-dark: #0b5751;
+      --primary-soft: #e6f4f1;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --danger: #dc2626;
+      --shadow: 0 4px 20px rgba(15, 40, 30, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0b4f4a 0%, #115e59 55%, #134e4a 100%);
+      color: #fff;
+      padding: 20px 16px 24px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 24px rgba(11, 79, 74, 0.22);
+    }
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .arabic-sub {
+      font-family: 'Amiri', serif;
+      font-size: 1.05rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .user-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .user-pill:active { transform: scale(0.96); }
+    .dot-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    .sync-dot.offline { background: #fbbf24; box-shadow: none; }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Setup Banner (if Firebase URL not yet set) */
+    .setup-card {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 0.86rem;
+    }
+    .setup-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #92400e;
+    }
+    .setup-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .setup-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #d97706;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    .btn-amber {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    /* Leaderboard Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .leaderboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+      gap: 8px;
+    }
+    .member-stat {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1.5px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .member-stat.is-me {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .member-avatar-lg {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      margin: 0 auto 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .member-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .member-juz {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+    .member-days {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* Controls & Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .tab-name {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .tab-btn.active .tab-name { color: var(--primary); }
+    .tab-sub {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-chip.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Day Cards */
+    .day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .day-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+    .day-card.is-today {
+      border-color: var(--primary);
+      box-shadow: 0 6px 22px rgba(15, 118, 110, 0.14);
+    }
+    .day-card.all-done {
+      border-color: #16a34a;
+      background: linear-gradient(to bottom right, #ffffff, #f0fdf4);
+    }
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .day-hijri {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .today-pill {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .done-pill {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .day-greg {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .juz-badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid #fde68a;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .juz-sub {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    /* 7 Checkboxes Grid */
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .check-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 9px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+    .check-pill:active { transform: scale(0.96); }
+    .check-pill.checked {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .check-pill.is-me {
+      box-shadow: 0 0 0 1.5px rgba(15, 118, 110, 0.25);
+    }
+    .box-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.8px solid #9ca3af;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+      background: #fff;
+      color: transparent;
+    }
+    .check-pill.checked .box-icon {
+      background: #10b981;
+      border-color: #10b981;
+      color: #fff;
+    }
+
+    /* Per-Day Comment Footer */
+    .day-footer {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .latest-comment-preview {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .latest-comment-preview strong {
+      color: var(--text);
+    }
+    .comment-btn {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfe3dc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .comment-btn.has-comments {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 20, 0.58);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px 18px 24px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+      animation: slideUp 0.2s ease-out;
+    }
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 22px; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .close-btn {
+      background: var(--surface-2);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Name Picker Grid */
+    .name-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .pick-name-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .pick-name-btn:hover, .pick-name-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Chat Drawer */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 200px;
+      max-height: 52vh;
+    }
+    .msg-bubble {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      align-self: flex-start;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      position: relative;
+    }
+    .msg-bubble.mine {
+      background: var(--primary);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-bubble:not(.mine) {
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .msg-del {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.75;
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0 4px;
+    }
+    .quick-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--primary); }
+    .send-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0 18px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #14241d;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 2000;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-row">
+        <div>
+          <div class="brand-title">📖 Tadarus 1448H Tracker</div>
+          <div class="arabic-sub">رَجَب · شَعْبَان · رَمَضَان — Group of 7</div>
+        </div>
+        <button class="user-pill" id="currentUserBtn" onclick="openNameModal()">
+          <span class="dot-avatar" id="currentUserAvatar">?</span>
+          <span id="currentUserName">Pick Name</span>
+          <span>▾</span>
+        </button>
+      </div>
+      <div class="sync-bar">
+        <div class="sync-badge">
+          <span class="sync-dot offline" id="syncDot"></span>
+          <span id="syncStatusText">Connecting...</span>
+        </div>
+        <span id="todayBanner">1 Rejab 1448H · 10 Dec 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Firebase Setup Helper (shown only if DATABASE_URL isn't configured yet) -->
+    <div class="setup-card" id="setupCard" style="display:none;">
+      <h3>⚡ Connect Live Group Sync (Firebase Realtime Database)</h3>
+      <div>Paste your Firebase Realtime Database URL below (e.g. <code>https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app</code>) to test immediately, or paste it inside <code>index.html</code> on GitHub so all 7 members connect automatically!</div>
+      <div class="setup-row">
+        <input type="text" id="dbUrlInput" class="setup-input" placeholder="https://your-project-default-rtdb.firebasedatabase.app" />
+        <button class="btn-amber" onclick="saveCustomDbUrl()">Connect Live</button>
+      </div>
+    </div>
+
+    <!-- Group Leaderboard -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">🏆 Group Progress (7 Readers)</h2>
+        <span style="font-size:0.76rem; color:var(--text-muted); font-weight:700;" id="groupTotalBadge">0 / 630 check-ins</span>
+      </div>
+      <div class="leaderboard-grid" id="leaderboardGrid"></div>
+    </section>
+
+    <!-- Month Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-month="rejab" onclick="switchMonth('rejab')">
+        <span class="tab-name">Rejab</span>
+        <span class="tab-sub">¼ Juz/day · 30d</span>
+      </button>
+      <button class="tab-btn" data-month="syaaban" onclick="switchMonth('syaaban')">
+        <span class="tab-name">Syaaban</span>
+        <span class="tab-sub">½ Juz/day · 30d</span>
+      </button>
+      <button class="tab-btn" data-month="ramadan" onclick="switchMonth('ramadan')">
+        <span class="tab-name">Ramadan</span>
+        <span class="tab-sub">1 Juz/day · 30d</span>
+      </button>
+    </nav>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <button class="btn-chip primary" onclick="jumpToToday()">📍 Jump to Today</button>
+      <button class="btn-chip" id="juzModeBtn" onclick="toggleJuzMode()">🔄 Juz Mode: Continuous</button>
+    </div>
+
+    <!-- Days Checklist -->
+    <section class="day-list" id="dayList"></section>
+  </main>
+
+  <!-- Name Picker Modal -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">👋 Who's checking in?</h3>
+        <button class="close-btn" onclick="closeNameModal()">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin:10px 0 0;">
+        Tap your name below. Your device will remember you so you can tick your daily Juz and comment right away.
+      </p>
+      <div class="name-picker-grid" id="namePickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- Per-Day Comment Modal -->
+  <div class="modal-backdrop" id="commentModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="chatModalTitle">Day Comments</h3>
+          <div style="font-size:0.75rem; color:var(--text-muted); font-weight:600;" id="chatModalSub">Juz target</div>
+        </div>
+        <button class="close-btn" onclick="closeCommentModal()">✕</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="quick-chips">
+        <button type="button" class="quick-chip" onclick="sendQuickMsg('Alhamdulillah done! ✅')">Alhamdulillah done! ✅</button>
+        <button type="button" class="quick-chip" onclick="sendQuickMsg('Jom baca geng! 📖')">Jom baca geng! 📖</button>
+        <button type="button" class="quick-chip" onclick="sendQuickMsg('MashaAllah padu 🔥')">MashaAllah padu 🔥</button>
+        <button type="button" class="quick-chip" onclick="sendQuickMsg('Semoga istiqamah 🤲')">Semoga istiqamah 🤲</button>
+      </div>
+
+      <form class="chat-form" onsubmit="submitComment(event)">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Write a message for this day..." maxlength="300" autocomplete="off" />
+        <button type="submit" class="send-btn">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // =========================================================================
+    // 1. PASTE YOUR FIREBASE REALTIME DATABASE URL HERE BEFORE UPLOADING TO GITHUB
+    // Example: "https://tadarus-1448h-default-rtdb.asia-southeast1.firebasedatabase.app"
+    // =========================================================================
+    const HARDCODED_DATABASE_URL = "";
+
+    // Group Members
+    const MEMBERS = [
+      { id: "ismail",  name: "Ismail",  color: "#0f766e" },
+      { id: "amir",    name: "Amir",    color: "#2563eb" },
+      { id: "rabbani", name: "Rabbani", color: "#7c3aed" },
+      { id: "syakir",  name: "Syakir",  color: "#db2777" },
+      { id: "syazwan", name: "Syazwan", color: "#d97706" },
+      { id: "fizi",    name: "Fizi",    color: "#059669" },
+      { id: "adib",    name: "Adib",    color: "#dc2626" }
+    ];
+
+    // JAKIM 1448H Takwim Start Dates (Malaysia)
+    // 1 Rejab 1448H = 10 Dec 2026 (30 days)
+    // 1 Syaaban 1448H = 9 Jan 2027 (30 days)
+    // 1 Ramadan 1448H = 8 Feb 2027 (30 days)
+    const MONTHS_META = [
+      { key: "rejab",   label: "Rejab",   start: "2026-12-10", days: 30, stepQuarters: 1, rateLabel: "¼ Juz / day" },
+      { key: "syaaban", label: "Syaaban", start: "2027-01-09", days: 30, stepQuarters: 2, rateLabel: "½ Juz / day" },
+      { key: "ramadan", label: "Ramadan", start: "2027-02-08", days: 30, stepQuarters: 4, rateLabel: "1 Juz / day" }
+    ];
+
+    // State
+    let currentUserId = localStorage.getItem("tadarus_user_id") || "";
+    let activeMonth = "rejab";
+    let continuousJuz = localStorage.getItem("tadarus_juz_mode") !== "reset";
+    let activeChatDayKey = null;
+    let progressData = {}; // { "rejab_1": { ismail: true, ... } }
+    let commentsData = {}; // { "rejab_1": { pushId: { userId, text, ts } } }
+    let db = null;
+    let isLiveConnected = false;
+
+    // Build all 90 days schedule
+    const ALL_DAYS = [];
+    function formatQuarterPos(totalQuarters) {
+      // 120 quarters = 30 Juz (1 full Khatam)
+      const khatamNum = Math.floor((totalQuarters - 1) / 120) + 1;
+      const qInKhatam = ((totalQuarters - 1) % 120) + 1;
+      const juz = Math.ceil(qInKhatam / 4);
+      const rub = ((qInKhatam - 1) % 4) + 1;
+      const fracMap = { 1: "¼", 2: "½", 3: "¾", 4: "Full" };
+      return { juz, rub, frac: fracMap[rub], khatamNum, isKhatamEnd: qInKhatam === 120 };
+    }
+
+    (function buildSchedule() {
+      let runningQuarters = 0;
+      MONTHS_META.forEach(m => {
+        let monthQuarters = 0;
+        const [y, mo, d] = m.start.split("-").map(Number);
+        const startDate = new Date(y, mo - 1, d);
+
+        for (let dayNum = 1; dayNum <= m.days; dayNum++) {
+          const dt = new Date(startDate);
+          dt.setDate(startDate.getDate() + (dayNum - 1));
+          const isoDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+          const gregDisplay = dt.toLocaleDateString("en-MY", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
+          const prevCont = runningQuarters;
+          runningQuarters += m.stepQuarters;
+          const endCont = formatQuarterPos(runningQuarters);
+
+          const prevReset = monthQuarters;
+          monthQuarters += m.stepQuarters;
+          const endReset = formatQuarterPos(monthQuarters);
+
+          // Label for Continuous mode
+          let contTitle = "";
+          if (m.stepQuarters === 1) {
+            contTitle = `Juz ${endCont.juz} · Rub' ${endCont.rub} (${endCont.frac})`;
+          } else if (m.stepQuarters === 2) {
+            const halfNum = endCont.rub === 2 ? "1st Half (Rub' 1–2)" : "2nd Half (Rub' 3–4)";
+            contTitle = `Juz ${endCont.juz} · ${halfNum}`;
+          } else {
+            const startPos = formatQuarterPos(prevCont + 1);
+            if (startPos.juz === endCont.juz) {
+              contTitle = `Juz ${endCont.juz} (Complete)`;
+            } else {
+              contTitle = `Juz ${startPos.juz} (${startPos.frac}) → Juz ${endCont.juz} (${endCont.frac})`;
+            }
+          }
+          if (endCont.isKhatamEnd) {
+            contTitle += ` 🎉 Khatam #${endCont.khatamNum}!`;
+          }
+
+          // Label for Reset-Each-Month mode
+          let resetTitle = "";
+          if (m.stepQuarters === 1) {
+            resetTitle = `Juz ${endReset.juz} · Rub' ${endReset.rub} (${endReset.frac})`;
+          } else if (m.stepQuarters === 2) {
+            const halfNum = endReset.rub === 2 ? "1st Half" : "2nd Half";
+            resetTitle = `Juz ${endReset.juz} · ${halfNum}`;
+          } else {
+            resetTitle = `Juz ${dayNum} (Full Juz)`;
+          }
+
+          ALL_DAYS.push({
+            key: `${m.key}_${dayNum}`,
+            month: m.key,
+            monthLabel: m.label,
+            dayNum,
+            hijriTitle: `${dayNum} ${m.label} 1448H`,
+            isoDate,
+            gregDisplay,
+            stepQuarters: m.stepQuarters,
+            rateLabel: m.rateLabel,
+            contTitle,
+            resetTitle
+          });
+        }
+      });
+    })();
+
+    // Determine "Today" (defaults to 1 Rejab if before 10 Dec 2026)
+    function getTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    const TODAY_ISO = getTodayIso();
+    const todayObj = ALL_DAYS.find(d => d.isoDate === TODAY_ISO) || ALL_DAYS[0];
+    activeMonth = todayObj.month;
+    document.getElementById("todayBanner").textContent = `${todayObj.hijriTitle} · ${todayObj.gregDisplay}`;
+
+    // Toast Helper
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    // Firebase Initialization
+    function initFirebase() {
+      const dbUrl = (HARDCODED_DATABASE_URL || localStorage.getItem("tadarus_fb_url") || "").trim();
+      const setupCard = document.getElementById("setupCard");
+      const syncDot = document.getElementById("syncDot");
+      const syncText = document.getElementById("syncStatusText");
+
+      if (!dbUrl) {
+        setupCard.style.display = "block";
+        syncDot.classList.add("offline");
+        syncText.textContent = "Local Preview Mode (Add Firebase URL to sync all 7)";
+        progressData = JSON.parse(localStorage.getItem("tadarus_local_progress") || "{}");
+        commentsData = JSON.parse(localStorage.getItem("tadarus_local_comments") || "{}");
+        renderAll();
+        return;
+      }
+
+      setupCard.style.display = "none";
+      try {
+        const app = initializeApp({ databaseURL: dbUrl });
+        db = getDatabase(app);
+
+        onValue(ref(db, ".info/connected"), (snap) => {
+          isLiveConnected = snap.val() === true;
+          if (isLiveConnected) {
+            syncDot.classList.remove("offline");
+            syncText.textContent = "Live Group Sync Active";
+          } else {
+            syncDot.classList.add("offline");
+            syncText.textContent = "Connecting to group...";
+          }
+        });
+
+        onValue(ref(db, "progress"), (snap) => {
+          progressData = snap.val() || {};
+          renderAll();
+        });
+
+        onValue(ref(db, "comments"), (snap) => {
+          commentsData = snap.val() || {};
+          renderDays();
+          if (activeChatDayKey) renderChatMessages();
+        });
+      } catch (err) {
+        console.error(err);
+        setupCard.style.display = "block";
+        syncDot.classList.add("offline");
+        syncText.textContent = "Invalid Firebase URL — check format";
+      }
+    }
+
+    window.saveCustomDbUrl = function() {
+      const val = document.getElementById("dbUrlInput").value.trim();
+      if (!val.startsWith("https://")) {
+        showToast("URL must start with https://");
+        return;
+      }
+      localStorage.setItem("tadarus_fb_url", val);
+      location.reload();
+    };
+
+    // User Identity Picker
+    function updateCurrentUserUI() {
+      const member = MEMBERS.find(m => m.id === currentUserId);
+      const avatar = document.getElementById("currentUserAvatar");
+      const nameEl = document.getElementById("currentUserName");
+      if (member) {
+        avatar.textContent = member.name[0];
+        avatar.style.background = member.color;
+        nameEl.textContent = member.name;
+      } else {
+        avatar.textContent = "?";
+        avatar.style.background = "#64748b";
+        nameEl.textContent = "Pick Name";
+      }
+    }
+
+    window.openNameModal = function() {
+      const grid = document.getElementById("namePickerGrid");
+      grid.innerHTML = MEMBERS.map(m => `
+        <button class="pick-name-btn ${m.id === currentUserId ? "selected" : ""}" onclick="selectUser('${m.id}')">
+          <span class="dot-avatar" style="background:${m.color}; width:28px; height:28px; font-size:0.82rem;">${m.name[0]}</span>
+          <span>${m.name}</span>
+        </button>
+      `).join("");
+      document.getElementById("nameModal").classList.add("open");
+    };
+
+    window.closeNameModal = function() {
+      document.getElementById("nameModal").classList.remove("open");
+    };
+
+    window.selectUser = function(id) {
+      currentUserId = id;
+      localStorage.setItem("tadarus_user_id", id);
+      updateCurrentUserUI();
+      closeNameModal();
+      renderAll();
+      const member = MEMBERS.find(m => m.id === id);
+      showToast(`Assalamualaikum, ${member.name}!`);
+    };
+
+    // Toggle Checkbox
+    window.toggleCheck = function(dayKey, memberId) {
+      if (!currentUserId) {
+        openNameModal();
+        showToast("Pick your name first!");
+        return;
+      }
+      const dayChecks = progressData[dayKey] || {};
+      const nextVal = !dayChecks[memberId];
+
+      if (memberId !== currentUserId) {
+        const targetMember = MEMBERS.find(m => m.id === memberId);
+        const actionWord = nextVal ? "tick" : "untick";
+        if (!confirm(`Mark ${targetMember.name}'s reading to ${actionWord} for this day?`)) return;
+      }
+
+      if (db) {
+        set(ref(db, `progress/${dayKey}/${memberId}`), nextVal ? true : null);
+      } else {
+        if (!progressData[dayKey]) progressData[dayKey] = {};
+        if (nextVal) progressData[dayKey][memberId] = true;
+        else delete progressData[dayKey][memberId];
+        localStorage.setItem("tadarus_local_progress", JSON.stringify(progressData));
+        renderAll();
+      }
+    };
+
+    // Month Switch & Juz Mode
+    window.switchMonth = function(monthKey) {
+      activeMonth = monthKey;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.month === monthKey);
+      });
+      renderDays();
+    };
+
+    window.toggleJuzMode = function() {
+      continuousJuz = !continuousJuz;
+      localStorage.setItem("tadarus_juz_mode", continuousJuz ? "continuous" : "reset");
+      document.getElementById("juzModeBtn").textContent = continuousJuz
+        ? "🔄 Juz Mode: Continuous"
+        : "🔄 Juz Mode: Reset Monthly";
+      renderDays();
+    };
+
+    window.jumpToToday = function() {
+      switchMonth(todayObj.month);
+      setTimeout(() => {
+        const el = document.getElementById(`card_${todayObj.key}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    };
+
+    // Render Leaderboard
+    function renderLeaderboard() {
+      let totalCheckins = 0;
+      const stats = MEMBERS.map(m => {
+        let daysDone = 0;
+        let quartersDone = 0;
+        ALL_DAYS.forEach(d => {
+          if (progressData[d.key] && progressData[d.key][m.id]) {
+            daysDone++;
+            quartersDone += d.stepQuarters;
+            totalCheckins++;
+          }
+        });
+        const juzFloat = quartersDone / 4;
+        const juzStr = Number.isInteger(juzFloat) ? `${juzFloat}` : juzFloat.toFixed(2).replace(/\.?0+$/, "");
+        return { ...m, daysDone, juzStr };
+      });
+
+      document.getElementById("groupTotalBadge").textContent = `${totalCheckins} / 630 check-ins`;
+      document.getElementById("leaderboardGrid").innerHTML = stats.map(s => `
+        <div class="member-stat ${s.id === currentUserId ? "is-me" : ""}">
+          <div class="member-avatar-lg" style="background:${s.color}">${s.name[0]}</div>
+          <div class="member-name">${s.name}</div>
+          <div class="member-juz">${s.juzStr} Juz</div>
+          <div class="member-days">${s.daysDone}/90 days</div>
+        </div>
+      `).join("");
+    }
+
+    // Render Day Cards
+    function renderDays() {
+      const list = document.getElementById("dayList");
+      const days = ALL_DAYS.filter(d => d.month === activeMonth);
+
+      list.innerHTML = days.map(d => {
+        const checks = progressData[d.key] || {};
+        const doneCount = MEMBERS.filter(m => checks[m.id]).length;
+        const isAllDone = doneCount === MEMBERS.length;
+        const isToday = d.isoDate === TODAY_ISO;
+
+        const dayCommentsObj = commentsData[d.key] || {};
+        const commentList = Object.entries(dayCommentsObj).map(([cid, c]) => ({ cid, ...c }));
+        commentList.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        const commentCount = commentList.length;
+        const lastMsg = commentList[commentList.length - 1];
+        const lastSender = lastMsg ? (MEMBERS.find(m => m.id === lastMsg.userId)?.name || "Member") : "";
+
+        const juzHeading = continuousJuz ? d.contTitle : d.resetTitle;
+
+        return `
+          <article class="day-card ${isToday ? "is-today" : ""} ${isAllDone ? "all-done" : ""}" id="card_${d.key}">
+            <div class="day-top">
+              <div>
+                <div class="day-hijri">
+                  <span>${d.hijriTitle}</span>
+                  ${isToday ? `<span class="today-pill">Today</span>` : ""}
+                  ${isAllDone ? `<span class="done-pill">All 7 Done 🌟</span>` : ""}
+                </div>
+                <div class="day-greg">${d.gregDisplay} · ${doneCount}/7 completed</div>
+              </div>
+              <div class="juz-badge">
+                ${juzHeading}
+                <span class="juz-sub">Target: ${d.rateLabel}</span>
+              </div>
+            </div>
+
+            <div class="checks-grid">
+              ${MEMBERS.map(m => {
+                const checked = !!checks[m.id];
+                const isMe = m.id === currentUserId;
+                return `
+                  <button type="button"
+                    class="check-pill ${checked ? "checked" : ""} ${isMe ? "is-me" : ""}"
+                    onclick="toggleCheck('${d.key}', '${m.id}')">
+                    <span class="box-icon">${checked ? "✓" : ""}</span>
+                    <span>${m.name}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="day-footer">
+              <div class="latest-comment-preview">
+                ${lastMsg
+                  ? `<strong>${escapeHtml(lastSender)}:</strong> ${escapeHtml(lastMsg.text)}`
+                  : `No comments yet for Day ${d.dayNum}`}
+              </div>
+              <button type="button"
+                class="comment-btn ${commentCount > 0 ? "has-comments" : ""}"
+                onclick="openCommentModal('${d.key}')">
+                💬 ${commentCount > 0 ? `${commentCount}` : "Chat"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Per-Day Comments Modal
+    window.openCommentModal = function(dayKey) {
+      if (!currentUserId) {
+        openNameModal();
+        showToast("Pick your name first to chat!");
+        return;
+      }
+      activeChatDayKey = dayKey;
+      const dayObj = ALL_DAYS.find(d => d.key === dayKey);
+      document.getElementById("chatModalTitle").textContent = `💬 ${dayObj.hijriTitle}`;
+      document.getElementById("chatModalSub").textContent = `${continuousJuz ? dayObj.contTitle : dayObj.resetTitle} (${dayObj.gregDisplay})`;
+      document.getElementById("commentModal").classList.add("open");
+      renderChatMessages();
+    };
+
+    window.closeCommentModal = function() {
+      activeChatDayKey = null;
+      document.getElementById("commentModal").classList.remove("open");
+    };
+
+    function renderChatMessages() {
+      if (!activeChatDayKey) return;
+      const box = document.getElementById("chatMessages");
+      const dayCommentsObj = commentsData[activeChatDayKey] || {};
+      const list = Object.entries(dayCommentsObj).map(([cid, c]) => ({ cid, ...c }));
+      list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+      if (list.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.84rem; margin:auto 0;">
+          No messages for this day yet.<br/>Drop a quick note or du'a for the boys! 🤲
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(item => {
+        const isMine = item.userId === currentUserId;
+        const member = MEMBERS.find(m => m.id === item.userId) || { name: "Member", color: "#475569" };
+        const timeStr = item.ts
+          ? new Date(item.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "";
+        return `
+          <div class="msg-bubble ${isMine ? "mine" : ""}">
+            <div class="msg-meta">
+              <span style="color:${isMine ? "#fff" : member.color}">${member.name} · ${timeStr}</span>
+              ${isMine ? `<button type="button" class="msg-del" onclick="deleteComment('${item.cid}')">delete</button>` : ""}
+            </div>
+            <div>${escapeHtml(item.text)}</div>
+          </div>
+        `;
+      }).join("");
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.submitComment = function(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text || !activeChatDayKey) return;
+      postCommentText(text);
+      input.value = "";
+    };
+
+    window.sendQuickMsg = function(text) {
+      if (!activeChatDayKey) return;
+      postCommentText(text);
+    };
+
+    function postCommentText(text) {
+      if (!currentUserId) return;
+      const payload = {
+        userId: currentUserId,
+        text,
+        ts: Date.now()
+      };
+      if (db) {
+        push(ref(db, `comments/${activeChatDayKey}`), payload);
+      } else {
+        if (!commentsData[activeChatDayKey]) commentsData[activeChatDayKey] = {};
+        commentsData[activeChatDayKey]["local_" + Date.now()] = payload;
+        localStorage.setItem("tadarus_local_comments", JSON.stringify(commentsData));
+        renderChatMessages();
+        renderDays();
+      }
+    }
+
+    window.deleteComment = function(cid) {
+      if (!activeChatDayKey) return;
+      if (db) {
+        remove(ref(db, `comments/${activeChatDayKey}/${cid}`));
+      } else {
+        delete commentsData[activeChatDayKey][cid];
+        localStorage.setItem("tadarus_local_comments", JSON.stringify(commentsData));
+        renderChatMessages();
+        renderDays();
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      renderLeaderboard();
+      renderDays();
+    }
+
+    // Initialize UI
+    updateCurrentUserUI();
+    document.getElementById("juzModeBtn").textContent = continuousJuz
+      ? "🔄 Juz Mode: Continuous"
+      : "🔄 Juz Mode: Reset Monthly";
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.month === activeMonth);
+    });
+
+    initFirebase();
+
+    if (!currentUserId) {
+      setTimeout(() => openNameModal(), 350);
+    }
+  </script>
+</body>
+</html>
