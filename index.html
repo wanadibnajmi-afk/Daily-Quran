@@ -128,7 +128,7 @@
       padding: 0 14px;
     }
 
-    /* Setup Banner (if Firebase URL not yet set) */
+    /* Setup Banner */
     .setup-card {
       background: #fffbeb;
       border: 1.5px solid #f59e0b;
@@ -699,12 +699,12 @@
   </header>
 
   <main class="container">
-    <!-- Firebase Setup Helper (shown only if DATABASE_URL isn't configured yet) -->
+    <!-- Fallback Setup Helper (hidden once connected) -->
     <div class="setup-card" id="setupCard" style="display:none;">
       <h3>⚡ Connect Live Group Sync (Firebase Realtime Database)</h3>
-      <div>Paste your Firebase Realtime Database URL below (e.g. <code>https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app</code>) to test immediately, or paste it inside <code>index.html</code> on GitHub so all 7 members connect automatically!</div>
+      <div>Paste your Firebase Realtime Database URL below if it did not auto-connect:</div>
       <div class="setup-row">
-        <input type="text" id="dbUrlInput" class="setup-input" placeholder="https://your-project-default-rtdb.firebasedatabase.app" />
+        <input type="text" id="dbUrlInput" class="setup-input" placeholder="https://daily-quran-c6a4d-default-rtdb.asia-southeast1.firebasedatabase.app" />
         <button class="btn-amber" onclick="saveCustomDbUrl()">Connect Live</button>
       </div>
     </div>
@@ -791,11 +791,12 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // =========================================================================
-    // 1. PASTE YOUR FIREBASE REALTIME DATABASE URL HERE BEFORE UPLOADING TO GITHUB
-    // Example: "https://tadarus-1448h-default-rtdb.asia-southeast1.firebasedatabase.app"
-    // =========================================================================
-    const HARDCODED_DATABASE_URL = "";
+    // Pre-configured with your Firebase Realtime Database (daily-quran-c6a4d)
+    const FIREBASE_DB_CANDIDATES = [
+      "https://daily-quran-c6a4d-default-rtdb.asia-southeast1.firebasedatabase.app",
+      "https://daily-quran-c6a4d-default-rtdb.firebaseio.com",
+      "https://daily-quran-c6a4d-default-rtdb.europe-west1.firebasedatabase.app"
+    ];
 
     // Group Members
     const MEMBERS = [
@@ -809,9 +810,6 @@
     ];
 
     // JAKIM 1448H Takwim Start Dates (Malaysia)
-    // 1 Rejab 1448H = 10 Dec 2026 (30 days)
-    // 1 Syaaban 1448H = 9 Jan 2027 (30 days)
-    // 1 Ramadan 1448H = 8 Feb 2027 (30 days)
     const MONTHS_META = [
       { key: "rejab",   label: "Rejab",   start: "2026-12-10", days: 30, stepQuarters: 1, rateLabel: "¼ Juz / day" },
       { key: "syaaban", label: "Syaaban", start: "2027-01-09", days: 30, stepQuarters: 2, rateLabel: "½ Juz / day" },
@@ -823,15 +821,14 @@
     let activeMonth = "rejab";
     let continuousJuz = localStorage.getItem("tadarus_juz_mode") !== "reset";
     let activeChatDayKey = null;
-    let progressData = {}; // { "rejab_1": { ismail: true, ... } }
-    let commentsData = {}; // { "rejab_1": { pushId: { userId, text, ts } } }
+    let progressData = {};
+    let commentsData = {};
     let db = null;
     let isLiveConnected = false;
 
     // Build all 90 days schedule
     const ALL_DAYS = [];
     function formatQuarterPos(totalQuarters) {
-      // 120 quarters = 30 Juz (1 full Khatam)
       const khatamNum = Math.floor((totalQuarters - 1) / 120) + 1;
       const qInKhatam = ((totalQuarters - 1) % 120) + 1;
       const juz = Math.ceil(qInKhatam / 4);
@@ -857,11 +854,9 @@
           runningQuarters += m.stepQuarters;
           const endCont = formatQuarterPos(runningQuarters);
 
-          const prevReset = monthQuarters;
           monthQuarters += m.stepQuarters;
           const endReset = formatQuarterPos(monthQuarters);
 
-          // Label for Continuous mode
           let contTitle = "";
           if (m.stepQuarters === 1) {
             contTitle = `Juz ${endCont.juz} · Rub' ${endCont.rub} (${endCont.frac})`;
@@ -880,7 +875,6 @@
             contTitle += ` 🎉 Khatam #${endCont.khatamNum}!`;
           }
 
-          // Label for Reset-Each-Month mode
           let resetTitle = "";
           if (m.stepQuarters === 1) {
             resetTitle = `Juz ${endReset.juz} · Rub' ${endReset.rub} (${endReset.frac})`;
@@ -908,7 +902,6 @@
       });
     })();
 
-    // Determine "Today" (defaults to 1 Rejab if before 10 Dec 2026)
     function getTodayIso() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -919,7 +912,6 @@
     activeMonth = todayObj.month;
     document.getElementById("todayBanner").textContent = `${todayObj.hijriTitle} · ${todayObj.gregDisplay}`;
 
-    // Toast Helper
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -928,24 +920,33 @@
       window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    // Firebase Initialization
-    function initFirebase() {
-      const dbUrl = (HARDCODED_DATABASE_URL || localStorage.getItem("tadarus_fb_url") || "").trim();
+    // Automatically detects the active region URL for daily-quran-c6a4d-default-rtdb
+    async function resolveDatabaseUrl() {
+      const custom = (localStorage.getItem("tadarus_fb_url") || "").trim();
+      const candidates = custom ? [custom, ...FIREBASE_DB_CANDIDATES] : FIREBASE_DB_CANDIDATES;
+
+      for (const candidate of candidates) {
+        try {
+          const res = await fetch(`${candidate}/progress.json`);
+          if (res.ok) {
+            localStorage.setItem("tadarus_fb_url", candidate);
+            return candidate;
+          }
+        } catch (_) {
+          // Try next region endpoint
+        }
+      }
+      return candidates[0];
+    }
+
+    async function initFirebase() {
       const setupCard = document.getElementById("setupCard");
       const syncDot = document.getElementById("syncDot");
       const syncText = document.getElementById("syncStatusText");
 
-      if (!dbUrl) {
-        setupCard.style.display = "block";
-        syncDot.classList.add("offline");
-        syncText.textContent = "Local Preview Mode (Add Firebase URL to sync all 7)";
-        progressData = JSON.parse(localStorage.getItem("tadarus_local_progress") || "{}");
-        commentsData = JSON.parse(localStorage.getItem("tadarus_local_comments") || "{}");
-        renderAll();
-        return;
-      }
-
+      const dbUrl = await resolveDatabaseUrl();
       setupCard.style.display = "none";
+
       try {
         const app = initializeApp({ databaseURL: dbUrl });
         db = getDatabase(app);
@@ -975,7 +976,7 @@
         console.error(err);
         setupCard.style.display = "block";
         syncDot.classList.add("offline");
-        syncText.textContent = "Invalid Firebase URL — check format";
+        syncText.textContent = "Connection error — check Firebase URL";
       }
     }
 
@@ -1048,12 +1049,6 @@
 
       if (db) {
         set(ref(db, `progress/${dayKey}/${memberId}`), nextVal ? true : null);
-      } else {
-        if (!progressData[dayKey]) progressData[dayKey] = {};
-        if (nextVal) progressData[dayKey][memberId] = true;
-        else delete progressData[dayKey][memberId];
-        localStorage.setItem("tadarus_local_progress", JSON.stringify(progressData));
-        renderAll();
       }
     };
 
@@ -1250,33 +1245,17 @@
     };
 
     function postCommentText(text) {
-      if (!currentUserId) return;
-      const payload = {
+      if (!currentUserId || !db) return;
+      push(ref(db, `comments/${activeChatDayKey}`), {
         userId: currentUserId,
         text,
         ts: Date.now()
-      };
-      if (db) {
-        push(ref(db, `comments/${activeChatDayKey}`), payload);
-      } else {
-        if (!commentsData[activeChatDayKey]) commentsData[activeChatDayKey] = {};
-        commentsData[activeChatDayKey]["local_" + Date.now()] = payload;
-        localStorage.setItem("tadarus_local_comments", JSON.stringify(commentsData));
-        renderChatMessages();
-        renderDays();
-      }
+      });
     }
 
     window.deleteComment = function(cid) {
-      if (!activeChatDayKey) return;
-      if (db) {
-        remove(ref(db, `comments/${activeChatDayKey}/${cid}`));
-      } else {
-        delete commentsData[activeChatDayKey][cid];
-        localStorage.setItem("tadarus_local_comments", JSON.stringify(commentsData));
-        renderChatMessages();
-        renderDays();
-      }
+      if (!activeChatDayKey || !db) return;
+      remove(ref(db, `comments/${activeChatDayKey}/${cid}`));
     };
 
     function escapeHtml(str) {
@@ -1301,6 +1280,7 @@
       btn.classList.toggle("active", btn.dataset.month === activeMonth);
     });
 
+    renderAll();
     initFirebase();
 
     if (!currentUserId) {
