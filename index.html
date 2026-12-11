@@ -250,7 +250,7 @@
     }
     .leaderboard-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
       gap: 8px;
     }
     .member-stat {
@@ -278,17 +278,36 @@
       font-size: 0.85rem;
     }
     .member-name {
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.82rem;
+      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .member-mode-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .member-mode-tag.cont {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+    .member-mode-tag.reset {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
     }
     .member-juz {
       font-size: 0.76rem;
       font-weight: 800;
       color: var(--primary-dark);
-      margin-top: 2px;
+      margin-top: 5px;
     }
     .member-days {
       font-size: 0.68rem;
@@ -1025,6 +1044,7 @@
     let progressData = {};
     let commentsData = {};
     let reactionsData = {}; // { dayKey: { targetMemberId: { reactorId: "🔥" } } }
+    let modesData = {};     // { memberId: "continuous" | "reset" }
     let db = null;
     let isLiveConnected = false;
 
@@ -1135,6 +1155,15 @@
       window._toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
     }
 
+    function syncMyModeToDb() {
+      if (!currentUserId) return;
+      const modeVal = continuousJuz ? "continuous" : "reset";
+      modesData[currentUserId] = modeVal;
+      if (db) {
+        set(ref(db, `modes/${currentUserId}`), modeVal);
+      }
+    }
+
     // Automatically detects the active region URL for daily-quran-c6a4d-default-rtdb
     async function resolveDatabaseUrl() {
       const custom = (localStorage.getItem("tadarus_fb_url") || "").trim();
@@ -1169,6 +1198,7 @@
           if (isLiveConnected) {
             syncDot.classList.remove("offline");
             syncText.textContent = "Live Group Sync Active";
+            syncMyModeToDb();
           } else {
             syncDot.classList.add("offline");
             syncText.textContent = "Connecting to group...";
@@ -1178,6 +1208,11 @@
         onValue(ref(db, "progress"), (snap) => {
           progressData = snap.val() || {};
           renderAll();
+        });
+
+        onValue(ref(db, "modes"), (snap) => {
+          modesData = snap.val() || {};
+          renderLeaderboard();
         });
 
         onValue(ref(db, "reactions"), (snap) => {
@@ -1243,6 +1278,7 @@
       currentUserId = id;
       localStorage.setItem("tadarus_user_id", id);
       updateCurrentUserUI();
+      syncMyModeToDb();
       closeNameModal();
       renderAll();
       const member = MEMBERS.find(m => m.id === id);
@@ -1321,10 +1357,8 @@
 
       const myExisting = rxMap[currentUserId];
       if (myExisting === emoji) {
-        // Toggle off if already mine
         if (db) set(ref(db, `reactions/${dayKey}/${memberId}/${currentUserId}`), null);
       } else {
-        // Add/switch my reaction & show who reacted
         if (db) set(ref(db, `reactions/${dayKey}/${memberId}/${currentUserId}`), emoji);
         const others = reactorNames.filter(n => n !== MEMBERS.find(m => m.id === currentUserId)?.name);
         if (others.length > 0) {
@@ -1355,6 +1389,8 @@
       document.getElementById("juzModeBtn").textContent = continuousJuz
         ? "🔄 Juz Mode: Continuous"
         : "🔄 Juz Mode: Reset Monthly";
+      syncMyModeToDb();
+      renderLeaderboard();
       renderDays();
     };
 
@@ -1381,18 +1417,29 @@
         });
         const juzFloat = quartersDone / 4;
         const juzStr = Number.isInteger(juzFloat) ? `${juzFloat}` : juzFloat.toFixed(2).replace(/\.?0+$/, "");
-        return { ...m, daysDone, juzStr };
+        const memberMode = m.id === currentUserId
+          ? (continuousJuz ? "continuous" : "reset")
+          : (modesData[m.id] || "continuous");
+        return { ...m, daysDone, juzStr, memberMode };
       });
 
       document.getElementById("groupTotalBadge").textContent = `${totalCheckins} / 630 check-ins`;
-      document.getElementById("leaderboardGrid").innerHTML = stats.map(s => `
-        <div class="member-stat ${s.id === currentUserId ? "is-me" : ""}">
-          <div class="member-avatar-lg" style="background:${s.color}">${s.name[0]}</div>
-          <div class="member-name">${s.name}</div>
-          <div class="member-juz">${s.juzStr} Juz</div>
-          <div class="member-days">${s.daysDone}/90 days</div>
-        </div>
-      `).join("");
+      document.getElementById("leaderboardGrid").innerHTML = stats.map(s => {
+        const isReset = s.memberMode === "reset";
+        return `
+          <div class="member-stat ${s.id === currentUserId ? "is-me" : ""}">
+            <div class="member-avatar-lg" style="background:${s.color}">${s.name[0]}</div>
+            <div class="member-name">${s.name}</div>
+            <div>
+              <span class="member-mode-tag ${isReset ? "reset" : "cont"}">
+                ${isReset ? "Reset" : "Continuous"}
+              </span>
+            </div>
+            <div class="member-juz">${s.juzStr} Juz</div>
+            <div class="member-days">${s.daysDone}/90 days</div>
+          </div>
+        `;
+      }).join("");
     }
 
     // Group reaction counts helper
